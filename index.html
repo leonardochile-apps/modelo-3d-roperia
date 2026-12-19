@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ropería Pampa Lina: modelo 3D</title>
+<meta name="claude:search" content="Modelo 3D interactivo de la ropería de un campamento minero, armado desde el layout oficial del área. Muestra los muebles de casilleros por sector de la A a la I, pilares, mesones, depósitos de carros, equipos de emergencia, rutas de evacuación y el exterior con la plataforma de carga, la rampa de acceso, la bodega y un furgón. Se puede girar, ver en planta y cambiar el largo, el ancho y las alturas para ajustarlo a medidas reales. Funciona como una maqueta o plano de distribución en 3D.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1a2b);--ink:light-dark(#121212,#eef2f7);--muted:light-dark(#4a5563,#a9b4c2);--navy:#14325E;--blue:#3A83CB;--panel:light-dark(#e8eef6,#17263d);--line:light-dark(#cdd6e2,#2a3b55);--acc:#e3120b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Montserrat,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--navy);color:#fff;padding:14px 20px}
+header h1{margin:0;font-size:clamp(22px,4vw,34px);line-height:1.1;font-weight:700}
+header p{margin:4px 0 0;font-size:14px;opacity:.85}
+main{display:grid;grid-template-columns:minmax(0,1fr) 300px;max-width:1400px;margin:0 auto}
+#view{position:relative;height:min(78vh,760px);min-height:420px;background:light-dark(#dfe6ee,#0b1422)}
+#view canvas{display:block;width:100%;height:100%;touch-action:none}
+#bar{position:absolute;left:12px;top:12px;display:flex;gap:8px;flex-wrap:wrap}
+button{font:600 14px Montserrat,sans-serif;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:15px}
+aside{padding:16px 18px;border-left:1px solid var(--line);background:var(--panel)}
+aside h2{font-size:16px;margin:0 0 8px;color:light-dark(var(--navy),#9cc4ee)}
+label{display:grid;grid-template-columns:1fr 92px;align-items:center;gap:8px;font-size:14px;margin:6px 0}
+input[type=number]{font:16px Montserrat,sans-serif;width:100%;min-height:40px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.chk{display:flex;gap:10px;align-items:center;grid-template-columns:none;min-height:36px}
+.chk input{width:20px;height:20px}
+.note{font-size:13px;color:var(--muted);margin:8px 0 14px}
+.big{font-size:30px;font-weight:700;line-height:1;color:light-dark(var(--navy),#9cc4ee)}
+ul{list-style:none;padding:0;margin:6px 0 14px}
+li{display:flex;align-items:center;gap:8px;font-size:14px;padding:3px 0}
+.sw{width:14px;height:14px;border-radius:3px;flex:none}
+.leg li .sw{border:1px solid #0003}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}aside{border-left:0;border-top:1px solid var(--line)}#view{height:62vh}}
+</style>
+</head>
+<body>
+<header><h1>Ropería Pampa Lina en 3D</h1><p>Armado desde el layout actualizado del 19-dic-2026. Medidas estimadas: corrígelas con huincha en el panel.</p></header>
+<main>
+<div id="view"><div id="loading">Cargando el modelo…</div>
+<div id="bar"><button id="b3d" class="on">Vista 3D</button><button id="bplan">Planta</button><button id="bwalk">A la altura de una persona</button></div></div>
+<aside>
+<h2>Medidas del recinto</h2>
+<label for="L">Largo (m)<input id="L" type="number" min="5" max="60" step="0.1" value="18"></label>
+<label for="W">Ancho (m)<input id="W" type="number" min="4" max="40" step="0.1" value="12.8"></label>
+<label for="H">Alto interior (m)<input id="H" type="number" min="2" max="5" step="0.05" value="2.4"></label>
+<label for="S">Alto de estantes (m)<input id="S" type="number" min="1" max="3" step="0.05" value="1.7"></label>
+<p class="note">18 × 12,8 m sale de usar cada mueble del layout actualizado (unos 1,6 m) como escala. Si un mueble choca con otro o con un muro, la medida ingresada es demasiado chica.</p>
+<label class="chk" for="col"><input id="col" type="checkbox">Color por sector (propuesta)</label>
+<label class="chk" for="lab"><input id="lab" type="checkbox" checked>Mostrar letras y nombres</label>
+<label class="chk" for="ext"><input id="ext" type="checkbox" checked>Mostrar exterior</label>
+<h2>Muebles de casilleros</h2>
+<div class="big" id="tot">0</div><p class="note">tramos en el layout oficial</p>
+<ul id="bylet"></ul>
+<h2>Qué muestra</h2>
+<ul class="leg">
+<li><span class="sw" style="background:#8f969e"></span>Mueble de casilleros</li>
+<li><span class="sw" style="background:#8a5a34"></span>Mesón o escritorio</li>
+<li><span class="sw" style="background:#1d1d1d"></span>Pilar</li>
+<li><span class="sw" style="background:#2e9e4f"></span>Ruta de evacuación</li>
+<li><span class="sw" style="background:#d32f2f"></span>Extintor, red húmeda, alarma o acceso restringido</li>
+<li><span class="sw" style="background:#bfc8d2"></span>Depósito de carros</li><li><span class="sw" style="background:#f5a623"></span>Rampa de acceso</li>
+<li><span class="sw" style="background:#c9b18c"></span>Plataforma de carga y estacionamiento</li>
+</ul>
+</aside>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+// Layout actualizado (19-dic-2026), píxeles de la imagen del PDF: recinto x 730..1617, y 383..1012
+const X0=730,X1=1617,Y0=383,Y1=1012, DL=18, DW=12.8;
+const kx=DL/(X1-X0), kz=DW/(Y1-Y0);
+const R=(x1,x2,y1,y2,t)=>({x1,x2,y1,y2,t});
+const P=(xa,xb,y1,y2,a,b)=>[R(xa,xa+22,y1,y2,a),R(xb,xb+23,y1,y2,b)];
+const T1=[417,495],M1=[550,628],M2=[630,707],B1=[745,823],BT=[905,981];
+const shelves=[
+ R(916,994,397,419,''),R(1052,1132,397,419,''),R(1191,1268,397,419,''),R(1329,1407,397,419,''),
+ ...P(863,887,...T1,'F','F'),...P(999,1026,...T1,'F','H'),...P(1135,1162,...T1,'H','B'),...P(1274,1301,...T1,'B',''),...P(1412,1439,...T1,'A','A'),
+ ...P(863,887,...M1,'E','F'),...P(863,887,...M2,'E','F'),...P(999,1026,...M1,'G','G'),...P(999,1026,...M2,'G','G'),
+ ...P(1135,1162,...M1,'H','B'),...P(1135,1162,...M2,'H','B'),...P(1274,1301,...M1,'B','A'),...P(1274,1301,...M2,'B','A'),
+ ...P(1412,1439,...M1,'A','A'),...P(1412,1439,...M2,'A','A'),R(1587,1611,550,627,'A'),
+ R(916,996,702,722,''),R(916,996,728,749,''),R(1052,1132,698,718,''),R(1052,1132,728,749,''),
+ R(1191,1268,697,719,''),R(1191,1268,728,749,''),R(1327,1406,697,719,''),R(1327,1406,728,749,''),
+ R(861,883,728,805,'E'),R(888,910,745,823,'C'),...P(999,1026,...B1,'C','B'),...P(1135,1162,...B1,'B','A'),
+ ...P(1274,1301,...B1,'A','A'),...P(1412,1439,...B1,'A','A'),
+ R(745,768,490,570,'E'),R(745,768,570,650,'E'),R(745,768,650,730,'E'),R(745,768,730,810,'D'),R(745,768,810,890,'D'),R(745,768,890,970,'D'),
+ R(805,835,...BT,'D'),R(921,946,...BT,'D'),R(949,974,...BT,'C'),R(1066,1087,...BT,'C'),R(1096,1123,...BT,'B'),R(1212,1234,...BT,'B'),
+ R(1297,1320,910,987,'Estante'),R(836,912,980,1001,''),R(980,1060,980,1001,''),R(1124,1204,980,1001,'')
+];
+const furn=[R(1587,1611,745,845,'Mesón control de peso'),R(1490,1608,894,916,'Mesón atención público'),R(1412,1435,900,1000,''),R(1326,1407,982,1002,'Escritorio')];
+const zones=[R(1559,1617,384,445,'Depósito carros'),R(1576,1617,627,724,'Depósito carros'),R(1266,1336,825,874,'Depósito carros'),R(731,782,974,1007,'Material de oficina')];
+const cols=[[899,724],[1021,728],[1159,728],[1298,727],[1439,727]];
+const arrows=[[812,424,'l'],[980,522,'l'],[1383,525,'r'],[812,644,'u'],[1528,648,'d'],[980,866,'l'],[1372,866,'r'],[1528,967,'d']];
+const red=[[747,450,'Alarma'],[757,476,'Acceso restringido'],[1601,494,'Red húmeda'],[1448,873,'Extintor'],[1435,909,'Alarma']];
+const elec=[];
+const SC={A:'#2f6fb5',B:'#2e9e4f',C:'#e08a00',D:'#7b3fa0',E:'#c62828',F:'#00838f',G:'#6d4c41',H:'#ad1457',I:'#546e7a'};
+// conteo
+const cnt={};shelves.forEach(s=>{const k=/^[A-I]$/.test(s.t)?s.t:'Sin letra visible';cnt[k]=(cnt[k]||0)+1});
+document.getElementById('tot').textContent=shelves.length;
+document.getElementById('bylet').innerHTML=Object.keys(cnt).sort().map(k=>`<li><span class="sw" style="background:${SC[k]||'#8f969e'}"></span>${k.length==1?'Sector '+k:k}: ${cnt[k]}</li>`).join('');
+
+const view=document.getElementById('view');
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+view.prepend(renderer.domElement);
+document.getElementById('loading').remove();
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(45,1,0.1,400);
+const controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.maxPolarAngle=Math.PI/2-0.02;
+scene.add(new THREE.HemisphereLight(0xffffff,0x8a7a66,0.85));
+const sun=new THREE.DirectionalLight(0xffffff,0.6);sun.position.set(-20,40,25);scene.add(sun);
+let root=new THREE.Group();scene.add(root);
+const M=c=>new THREE.MeshLambertMaterial({color:c});
+const box=(w,h,d,c,x,y,z,g=root,op)=>{const m=M(c);if(op!=null){m.transparent=true;m.opacity=op}const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);g.add(o);return o};
+function sprite(text,size,bg,fg,g){const c=document.createElement('canvas');const ctx=c.getContext('2d');ctx.font='bold 64px Montserrat, sans-serif';const w=Math.ceil(ctx.measureText(text).width)+40;c.width=w;c.height=96;ctx.font='bold 64px Montserrat, sans-serif';ctx.fillStyle=bg;ctx.beginPath();ctx.roundRect?ctx.roundRect(0,0,w,96,18):ctx.rect(0,0,w,96);ctx.fill();ctx.fillStyle=fg;ctx.textBaseline='middle';ctx.textAlign='center';ctx.fillText(text,w/2,50);const t=new THREE.CanvasTexture(c);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false}));s.scale.set(size*w/96,size,1);s.renderOrder=10;g.add(s);return s}
+function build(){
+ scene.remove(root);root=new THREE.Group();scene.add(root);
+ const L=+val('L',18),W=+val('W',12.8),H=+val('H',2.4),S=+val('S',1.7);
+ const showCol=document.getElementById('col').checked, lab=document.getElementById('lab').checked, ext=document.getElementById('ext').checked;
+ const px=x=>(x-X0)/(X1-X0)*L-L/2, pz=y=>(y-Y0)/(Y1-Y0)*W-W/2;
+ const labels=new THREE.Group();root.add(labels);labels.visible=lab;
+ // piso y muros
+ box(L,0.1,W,0x6f777f,0,-0.05,0);
+ const wt=0.12, wc=0xf3f1ec;
+ box(L+wt*2,H,wt,wc,0,H/2,-W/2-wt/2,root,0.55);box(wt,H,W,wc,-L/2-wt/2,H/2,0,root,0.55);box(wt,H,W,wc,L/2+wt/2,H/2,0,root,0.55);
+// muro inferior con dos aberturas: atención público ropa limpia (1225-1318) y ropa sucia (1478-1607)
+ const segs=[[X0,1225],[1318,1478],[1607,X1]];
+ segs.forEach(([a,b])=>{const x1=px(a),x2=px(b);box(x2-x1,H,wt,wc,(x1+x2)/2,H/2,W/2+wt/2,root,0.55)});
+ box(px(1318)-px(1225),H-1.1,wt,wc,(px(1225)+px(1318))/2,1.1+(H-1.1)/2,W/2+wt/2,root,0.55);
+ box(px(1318)-px(1225),0.9,wt,wc,(px(1225)+px(1318))/2,0.45,W/2+wt/2,root,0.55);
+ // tabique junto al escritorio
+ box(0.12,H,pz(1005)-pz(890),0x2b2b2b,px(1449),H/2,(pz(890)+pz(1005))/2);
+ const dims=s=>({w:(s.x2-s.x1)*kx,d:(s.y2-s.y1)*kz,cx:px((s.x1+s.x2)/2),cz:pz((s.y1+s.y2)/2)});
+ shelves.forEach(s=>{const {w,d,cx,cz}=dims(s);
+  const c=showCol&&SC[s.t]?SC[s.t]:'#8f969e';box(w,S,d,c,cx,S/2,cz);
+  if(s.t){const sp=sprite(s.t,s.t.length>1?0.32:0.42,'#ffffff','#d7262e',labels);sp.position.set(cx,S+0.32,cz)}});
+ furn.forEach(s=>{const {w,d,cx,cz}=dims(s);box(w,0.95,d,0x8a5a34,cx,0.475,cz);if(s.t){const sp=sprite(s.t,0.28,'#ffffff','#14325E',labels);sp.position.set(cx,1.4,cz)}});
+ zones.forEach(s=>{const {w,d,cx,cz}=dims(s);const c=s.t.startsWith('Mat')?0x3f8f3a:0xbfc8d2;box(w,0.03,d,c,cx,0.015,cz);
+  [[w,0.06,0.04,0,-d/2],[w,0.06,0.04,0,d/2],[0.04,0.06,d,-w/2,0],[0.04,0.06,d,w/2,0]].forEach(([a,b,e,dx,dz])=>box(a,b,e,0x222222,cx+dx,0.03,cz+dz));
+  const sp=sprite(s.t,0.26,'#ffffff','#222222',labels);sp.position.set(cx,0.7,cz)});
+ {const w=(1519-1466)*kx,d=(419-390)*kz;box(w,1.1,d,0x9fc2de,px(1492),0.55,pz(404));const sp=sprite('Agua',0.26,'#ffffff','#14325E',labels);sp.position.set(px(1492),1.45,pz(404))}
+ cols.forEach(([x,y])=>box(0.5,H,0.5,0x1d1d1d,px(x),H/2,pz(y)));
+ // evacuación
+ const ag=new THREE.Shape();ag.moveTo(-0.45,-0.12);ag.lineTo(0.15,-0.12);ag.lineTo(0.15,-0.28);ag.lineTo(0.5,0);ag.lineTo(0.15,0.28);ag.lineTo(0.15,0.12);ag.lineTo(-0.45,0.12);ag.closePath();
+ const ageo=new THREE.ShapeGeometry(ag);const am=new THREE.MeshBasicMaterial({color:0x2e9e4f,side:THREE.DoubleSide});
+ const addArrow=(x,y,d)=>{const m=new THREE.Mesh(ageo,am);m.rotation.x=-Math.PI/2;m.rotation.z={r:0,l:Math.PI,u:Math.PI/2,d:-Math.PI/2}[d];m.position.set(px(x),0.02,pz(y));root.add(m)};
+ arrows.forEach(a=>addArrow(...a));
+ red.forEach(([x,y,t])=>{box(0.3,0.6,0.25,0xd32f2f,px(x),1.2,pz(y));const sp=sprite(t,0.24,'#d32f2f','#ffffff',labels);sp.position.set(px(x),1.85,pz(y))});
+ const s1=sprite('Atención público ropa limpia',0.3,'#14325E','#ffffff',labels);s1.position.set((px(1225)+px(1318))/2,H+0.4,W/2+0.6);
+ const s2=sprite('Acceso atención público ropa sucia',0.3,'#14325E','#ffffff',labels);s2.position.set((px(1478)+px(1607))/2,H+0.4,W/2+0.6);
+ if(ext){
+  const pad=(a,b,c,d,col,y=0.01,h=0.02)=>box(px(b)-px(a),h,pz(d)-pz(c),col,(px(a)+px(b))/2,y+h/2,(pz(c)+pz(d))/2);
+  box(L*3.2,0.02,W*3.4,0xd9c4a2,-L*0.25,-0.12,-W*0.3);
+  pad(648,948,183,362,0xc9b18c);pad(1020,1200,190,285,0xd8c7a6);
+  [[556,590,40,262],[590,1200,100,122],[965,988,205,345],[988,1240,332,348],[1240,1265,330,378],[1265,1612,332,350],[1245,1270,62,160]].forEach(([a,b,c,d])=>pad(a,b,c,d,0x5f6368,0,0.5));
+  pad(678,722,395,865,0xf5a623,0,0.25);pad(620,722,818,865,0xf5a623,0,0.25);pad(620,675,395,450,0xf5c96b,0,0.25);
+  pad(555,618,398,1085,0xeeeeee,0.01,0.03);for(let y=405;y<1080;y+=18)pad(555,618,y,y+9,0x333333,0.02,0.03);
+  pad(368,490,637,882,0x5f6368,0,2.4);pad(60,1880,1093,1140,0xa8a8a8,0.01,0.03);
+  const t1=sprite('Plataforma de carga',0.36,'#c9b18c','#222222',labels);t1.position.set(px(798),1.2,pz(272));
+  const t2=sprite('Estacionamiento vehículo de carga',0.3,'#d8c7a6','#222222',labels);t2.position.set(px(1110),3.4,pz(150));
+  const t3=sprite('Rampa de acceso',0.3,'#f5a623','#222222',labels);t3.position.set(px(700),0.9,pz(620));
+  const t4=sprite('Bodega de almacenamiento',0.3,'#5f6368','#ffffff',labels);t4.position.set(px(429),3.0,pz(760));
+  const t5=sprite('Ingreso estacionamiento',0.3,'#ffffff','#c62828',labels);t5.position.set(px(1450),1.2,pz(240));
+  [[749,333,'l'],[523,483,'d'],[527,838,'d'],[980,1070,'l'],[1366,1070,'l']].forEach(a=>addArrow(...a));
+  // furgón de techo alto en el estacionamiento, frente hacia la derecha
+  const vg=new THREE.Group();vg.position.set(px(1110),0,pz(238));root.add(vg);
+  box(4.2,2.15,1.95,0xfafafa,-0.35,1.4,0,vg);box(0.9,1.2,1.9,0xfafafa,2.1,0.95,0,vg);box(0.05,0.7,1.6,0x9fc2de,2.56,1.25,0,vg);
+  [[-1.6,0.95],[-1.6,-0.95],[1.7,0.95],[1.7,-0.95]].forEach(([x,z])=>{const w=new THREE.Mesh(new THREE.CylinderGeometry(0.36,0.36,0.25,16),M(0x222222));w.rotation.x=Math.PI/2;w.position.set(x,0.36,z);vg.add(w)});
+  [[440,100],[440,200],[440,300],[440,400],[440,500],[440,610],[540,105],[550,280],[550,380],[1190,342],[1230,342],[450,905],[450,965],[450,1025],[540,1025],[635,1025],[718,1025]].forEach(([x,y])=>{const c=new THREE.Mesh(new THREE.ConeGeometry(0.18,0.6,12),M(0xf26a1b));c.position.set(px(x),0.3,pz(y));root.add(c)});
+ }
+ window.__dims={L,W,H};
+}
+function val(id,d){const v=parseFloat(document.getElementById(id).value);return isFinite(v)&&v>0?v:d}
+function size(){const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+const ro=new ResizeObserver(size);ro.observe(view);
+function setMode(m){['b3d','bplan','bwalk'].forEach(i=>document.getElementById(i).classList.toggle('on',i==m));const {L,W}=window.__dims;
+ const ex=document.getElementById('ext').checked, cx=ex?-L*0.2:0, cz=ex?-W*0.2:0, f=ex?1.35:1;
+ if(m=='b3d'){camera.position.set(cx-L*0.5*f,Math.max(L,W)*0.95*f,cz+W*1.3*f);controls.target.set(cx,0,cz)}
+ if(m=='bplan'){camera.position.set(cx,Math.max(L,W)*1.5*f,cz+0.01);controls.target.set(cx,0,cz)}
+ if(m=='bwalk'){camera.position.set(L*0.42,1.65,W*0.42);controls.target.set(-L*0.1,1.4,-W*0.05)}
+ controls.update()}
+['b3d','bplan','bwalk'].forEach(i=>document.getElementById(i).addEventListener('click',()=>setMode(i)));
+const KEY='roperia3d-v2';
+try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');['L','W','H','S'].forEach(k=>{if(s[k])document.getElementById(k).value=s[k]});['col','lab','ext'].forEach(k=>{if(k in s)document.getElementById(k).checked=s[k]})}catch(e){}
+function save(){try{const s={};['L','W','H','S'].forEach(k=>s[k]=document.getElementById(k).value);['col','lab','ext'].forEach(k=>s[k]=document.getElementById(k).checked);localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
+document.querySelectorAll('aside input').forEach(i=>i.addEventListener('input',()=>{build();save()}));
+build();size();setMode('b3d');
+(function loop(){controls.update();renderer.render(scene,camera);requestAnimationFrame(loop)})();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
