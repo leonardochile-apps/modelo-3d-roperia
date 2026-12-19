@@ -35,11 +35,12 @@ ul{list-style:none;padding:0;margin:6px 0 14px}
 li{display:flex;align-items:center;gap:8px;font-size:14px;padding:3px 0}
 .sw{width:14px;height:14px;border-radius:3px;flex:none}
 .leg li .sw{border:1px solid #0003}
+footer{max-width:1400px;margin:0 auto;padding:14px 20px;font-size:14px;color:var(--muted);border-top:1px solid var(--line)}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}aside{border-left:0;border-top:1px solid var(--line)}#view{height:62vh}}
 </style>
 </head>
 <body>
-<header><h1>Ropería Pampa Lina en 3D</h1><p>Armado desde el layout actualizado del 19-dic-2026. Medidas estimadas: corrígelas con huincha en el panel.</p></header>
+<header><h1>Ropería Pampa Lina en 3D</h1><p>Desarrollado por Leonardo Rebolledo Vargas. Armado desde el layout actualizado del 19-dic-2026. Medidas estimadas: corrígelas con huincha en el panel.</p></header>
 <main>
 <div id="view"><div id="loading">Cargando el modelo…</div>
 <div id="bar"><button id="b3d" class="on">Vista 3D</button><button id="bplan">Planta</button><button id="bwalk">A la altura de una persona</button></div></div>
@@ -68,6 +69,7 @@ li{display:flex;align-items:center;gap:8px;font-size:14px;padding:3px 0}
 </ul>
 </aside>
 </main>
+<footer>Desarrollado por Leonardo Rebolledo Vargas · Supervisor de Ropería, Le Grand Chic</footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>

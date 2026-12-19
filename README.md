@@ -1,5 +1,7 @@
 # Modelo 3D · Ropería Pampa Lina
 
+Desarrollado por Leonardo Rebolledo Vargas.
+
 Modelo 3D interactivo de la Ropería Le Grand Chic en el Campamento Pampa Lina, armado desde el layout actualizado del 19-dic-2026.
 
 - `index.html`: la página completa. Usa three.js r128 y OrbitControls desde CDN.
